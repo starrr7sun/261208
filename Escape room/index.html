@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3-2. 關卡 A：分數分類偵查任務｜密室逃脫</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --card-bg: #1e293b;
+      --paper-bg: #f8fafc;
+      --envelope-blue: #1d4ed8;
+      --envelope-light: #3b82f6;
+      --accent-yellow: #facc15;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 24px 16px 64px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+      padding: 24px;
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      letter-spacing: 1px;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Collapsible Knowledge Board */
+    .board-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      background: #facc15;
+      color: #0f172a;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .board-toggle-btn:hover {
+      background: #fde047;
+      transform: translateY(-1px);
+    }
+
+    .knowledge-board {
+      margin-top: 20px;
+      background: #fef08a;
+      color: #1e293b;
+      border-radius: 16px;
+      padding: 20px;
+      border: 4px solid #eab308;
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.45);
+      text-align: left;
+      transition: all 0.3s ease;
+    }
+
+    .knowledge-board.hidden {
+      display: none;
+    }
+
+    .board-header {
+      text-align: center;
+      background: #fff;
+      display: inline-block;
+      padding: 6px 20px;
+      border: 2px solid #0f172a;
+      font-weight: 900;
+      letter-spacing: 2px;
+      margin: 0 auto 18px;
+      border-radius: 6px;
+    }
+
+    .board-center {
+      text-align: center;
+    }
+
+    .fraction-types-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .type-box {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    .type-tag {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+
+    .tag-proper { background: #ec4899; }
+    .tag-improper { background: #ef4444; }
+    .tag-mixed { background: #22c55e; }
+
+    .pie-demo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 12px 0;
+      background: #f8fafc;
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .pie {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid #334155;
+      flex-shrink: 0;
+    }
+
+    /* 5/6 */
+    .pie-5-6 {
+      background: conic-gradient(#16a34a 0deg 300deg, #e2e8f0 300deg 360deg);
+    }
+    /* 8/6 = 1 + 2/6 */
+    .pie-full-pink {
+      background: #ec4899;
+    }
+    .pie-2-6-pink {
+      background: conic-gradient(#ec4899 0deg 120deg, #e2e8f0 120deg 360deg);
+    }
+    /* 1 2/6 */
+    .pie-full-brown {
+      background: #991b1b;
+    }
+    .pie-2-6-brown {
+      background: conic-gradient(#991b1b 0deg 120deg, #e2e8f0 120deg 360deg);
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Blue Envelope & Mission Card */
+    .envelope-panel {
+      background: linear-gradient(145deg, #1e3a8a, #172554);
+      border: 2px solid #3b82f6;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .envelope-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      color: #bfdbfe;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .mission-paper {
+      background: var(--paper-bg);
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+      border-left: 6px solid #2563eb;
+    }
+
+    .mission-paper h2 {
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+      color: #1e3a8a;
+    }
+
+    .mission-desc {
+      font-size: 0.95rem;
+      color: #334155;
+      margin-bottom: 16px;
+    }
+
+    .condition-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .condition-slot {
+      background: #fff;
+      border: 2px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .condition-slot:hover {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+
+    .condition-slot.filled {
+      border-style: solid;
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+
+    .cond-text strong {
+      color: #1d4ed8;
+      display: block;
+      font-size: 0.95rem;
+    }
+
+    .cond-text span {
+      font-size: 0.9rem;
+      color: #475569;
+    }
+
+    .slot-badge {
+      min-width: 96px;
+      text-align: center;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: #e2e8f0;
+      color: #64748b;
+    }
+
+    .condition-slot.filled .slot-badge {
+      background: #1d4ed8;
+      color: #fff;
+    }
+
+    .mission-note {
+      font-size: 0.88rem;
+      color: #475569;
+      background: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+
+    /* Six Fraction Cards */
+    .cards-section {
+      margin-top: 22px;
+    }
+
+    .cards-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cards-header h3 {
+      font-size: 1.1rem;
+      color: #e2e8f0;
+    }
+
+    .cards-tip {
+      font-size: 0.82rem;
+      color: #93c5fd;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .flip-card {
+      perspective: 1000px;
+      height: 152px;
+      cursor: pointer;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-front, .flip-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+    }
+
+    .flip-front {
+      background: #ffffff;
+      color: #0f172a;
+      border: 4px solid var(--card-border, #94a3b8);
+    }
+
+    .flip-back {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 4px solid var(--card-border, #94a3b8);
+      transform: rotateY(180deg);
+    }
+
+    /* Fraction Display */
+    .frac-display {
+      font-size: 1.85rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .frac-stack {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 1.25rem;
+      line-height: 1.1;
+    }
+
+    .frac-stack .num {
+      border-bottom: 2.5px solid #0f172a;
+      padding: 0 4px 2px;
+    }
+
+    .frac-stack .den {
+      padding: 2px 4px 0;
+    }
+
+    .back-number {
+      font-size: 2.3rem;
+      font-weight: 900;
+      color: #facc15;
+      line-height: 1.1;
+    }
+
+    .back-label {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .mini-btn {
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      background: #e2e8f0;
+      color: #1e293b;
+      transition: background 0.15s;
+    }
+
+    .mini-btn:hover {
+      background: #cbd5e1;
+    }
+
+    .mini-btn.assign {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .mini-btn.assign:hover {
+      background: #1d4ed8;
+    }
+
+    /* Right Panel: Lock & Blue Box */
+    .lock-panel {
+      background: var(--card-bg);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .lock-panel h2 {
+      font-size: 1.3rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .operator-note {
+      font-size: 0.85rem;
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+    }
+
+    .blue-box-visual {
+      background: linear-gradient(180deg, #1e40af 0%, #172554 100%);
+      border: 3px solid #60a5fa;
+      border-radius: 16px;
+      padding: 22px 16px;
+      text-align: center;
+      position: relative;
+      box-shadow: inset 0 2px 12px rgba(255, 255, 255, 0.15), 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .box-lid-status {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #93c5fd;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+
+    .dials-container {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 14px 0 20px;
+    }
+
+    .dial-unit {
+      background: #0f172a;
+      border: 2px solid #475569;
+      border-radius: 12px;
+      padding: 8px;
+      width: 74px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+    }
+
+    .dial-btn {
+      width: 100%;
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 0;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .dial-btn:hover {
+      background: #475569;
+    }
+
+    .dial-value {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #facc15;
+      padding: 10px 0;
+      font-family: "Courier New", monospace;
+      user-select: none;
+    }
+
+    .dial-caption {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+
+    .unlock-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 1px;
+      box-shadow: 0 6px 18px rgba(34, 197, 94, 0.35);
+      transition: transform 0.15s, filter 0.2s;
+    }
+
+    .unlock-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .feedback-msg {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback-msg.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+    }
+
+    /* Teacher Hint Section (Foolproof Mechanism) */
+    .hint-section {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .hint-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #f59e0b;
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .hint-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      border-color: #64748b;
+      color: #94a3b8;
+      background: transparent;
+    }
+
+    .hint-btn:not(:disabled):hover {
+      background: rgba(245, 158, 11, 0.28);
+    }
+
+    .hint-card {
+      margin-top: 12px;
+      background: #fffbeb;
+      color: #78350f;
+      border-left: 5px solid #f59e0b;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .hint-card.visible {
+      display: block;
+    }
+
+    /* Victory / Core Card Reveal */
+    .victory-box {
+      margin-top: 20px;
+      background: linear-gradient(135deg, #064e3b, #065f46);
+      border: 2px solid #34d399;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      display: none;
+      animation: popIn 0.4s ease;
+    }
+
+    .victory-box.visible {
+      display: block;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .core-digit-card {
+      width: 110px;
+      height: 140px;
+      margin: 14px auto;
+      background: #fef08a;
+      color: #0f172a;
+      border: 4px solid #eab308;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .core-digit-card small {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #854d0e;
+    }
+
+    .core-digit-card span {
+      font-size: 3.4rem;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .logic-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 0.85rem;
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .logic-table th, .logic-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      text-align: left;
+    }
+
+    .logic-table th {
+      color: #6ee7b7;
+    }
+
+    .reset-btn {
+      margin-top: 14px;
+      background: transparent;
+      border: 1px solid #94a3b8;
+      color: #cbd5e1;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      background: rgba(255,255,255,0.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge-row">
+        <span class="badge">教學 + 評量</span>
+        <span class="badge">多重條件刪除法</span>
+        <span class="badge">三位數字鎖</span>
+      </div>
+      <h1>3-2. 關卡 A：分數分類偵查任務</h1>
+      <p>檢視學科線索看板，從藍色信封的六張分數卡中篩選出符合條件的卡片，解開三位數字輪鎖！</p>
+      <button class="board-toggle-btn" id="toggleBoardBtn" onclick="toggleKnowledgeBoard()">
+        <span>📋 檢視／隱藏「分數種類」教學看板</span>
+      </button>
+
+      <!-- 學科知識點看板 -->
+      <div class="knowledge-board" id="knowledgeBoard">
+        <div class="board-center">
+          <div class="board-header">TYPES OF FRACTIONS（分數的種類）</div>
+        </div>
+        <div class="fraction-types-grid">
+          <div class="type-box">
+            <span class="type-tag tag-proper">PROPER FRACTIONS｜真分數</span>
+            <p><strong>定義：</strong>分子小於分母。</p>
+            <div class="pie-demo">
+              <div class="pie pie-5-6" title="5/6"></div>
+              <div>
+                <strong>範例：5/6</strong><br />
+                <small>分子 5 ＜ 分母 6，數值小於 1。</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="type-box">
+            <span class="type-tag tag-improper">IMPROPER FRACTIONS｜假分數</span>
+            <p><strong>定義：</strong>分子大於或等於分母。</p>
+            <div class="pie-demo">
+              <div class="pie pie-full-pink" title="6/6"></div>
+              <div class="pie pie-2-6-pink" title="2/6"></div>
+              <div>
+                <strong>範例：8/6</strong><br />
+                <small>分子 8 ≥ 分母 6，數值大於或等於 1。</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="type-box">
+            <span class="type-tag tag-mixed">MIXED FRACTIONS｜帶分數</span>
+            <p><strong>定義：</strong>由整數和真分數組成。</p>
+            <div class="pie-demo">
+              <div class="pie pie-full-brown" title="1"></div>
+              <div class="pie pie-2-6-brown" title="2/6"></div>
+              <div>
+                <strong>範例：1 又 2/6（= 8/6）</strong><br />
+                <small>整數部分 1 ＋ 真分數 2/6。</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- 左側：藍色信封與任務卡 + 六張分數卡 -->
+      <section class="envelope-panel">
+        <div class="envelope-label">
+          <span>✉️ 實體材料：藍色信封內含物</span>
+          <span>6 張分數卡 ＋ 1 張任務說明卡</span>
+        </div>
+
+        <div class="mission-paper">
+          <h2>📁 學生任務卡｜分數分類檔案</h2>
+          <p class="mission-desc">
+            請找出符合以下三個條件的分數，並<strong>依照數值由小到大排列</strong>（點擊下方卡槽或卡片上的「歸檔」按鈕可暫存推理結果）：
+          </p>
+
+          <div class="condition-list">
+            <div class="condition-slot" id="slot-0" onclick="clearSlot(0)" title="點擊可清除此槽位">
+              <div class="cond-text">
+                <strong>1. 第一張（最小）</strong>
+                <span>真分數，分子是 2。</span>
+              </div>
+              <div class="slot-badge" id="slot-badge-0">尚未歸檔</div>
+            </div>
+
+            <div class="condition-slot" id="slot-1" onclick="clearSlot(1)" title="點擊可清除此槽位">
+              <div class="cond-text">
+                <strong>2. 第二張（中間）</strong>
+                <span>假分數，分子與分母相同。</span>
+              </div>
+              <div class="slot-badge" id="slot-badge-1">尚未歸檔</div>
+            </div>
+
+            <div class="condition-slot" id="slot-2" onclick="clearSlot(2)" title="點擊可清除此槽位">
+              <div class="cond-text">
+                <strong>3. 第三張（最大）</strong>
+                <span>帶分數，整數部分是 1。</span>
+              </div>
+              <div class="slot-badge" id="slot-badge-2">尚未歸檔</div>
+            </div>
+          </div>
+
+          <div class="mission-note">
+            💡 <strong>密碼讀取規則：</strong>找到正確的三張卡後，依照上述 1 → 2 → 3 順序讀取<strong>卡片背面的數字</strong>，即可取得數字鎖密碼。
+          </div>
+        </div>
+
+        <!-- 六張分數卡 -->
+        <div class="cards-section">
+          <div class="cards-header">
+            <h3>🃏 六張分數卡（不同顏色邊框防呆設計）</h3>
+            <span class="cards-tip">點擊卡片可 3D 翻面查看背面數字</span>
+          </div>
+          <div class="cards-grid" id="cardsGrid"></div>
+        </div>
+      </section>
+
+      <!-- 右側：三位數字輪鎖與藍色小盒 -->
+      <aside class="lock-panel">
+        <h2>🔐 藍色小盒｜三位數字輪鎖</h2>
+        <div class="operator-note">
+          ⚠️ <strong>小組操作規範：</strong>每組只能由指定的「數字鎖操作員」轉動鎖具。若兩次輸入錯誤，可向教師領取提示卡。
+        </div>
+
+        <div class="blue-box-visual">
+          <div class="box-lid-status" id="boxStatusText">🔒 狀態：已上鎖（請輸入 3 位數密碼）</div>
+
+          <div class="dials-container">
+            <div class="dial-unit">
+              <button class="dial-btn" onclick="changeDial(0, 1)" aria-label="第一位加一">▲</button>
+              <div class="dial-value" id="dial-0">0</div>
+              <button class="dial-btn" onclick="changeDial(0, -1)" aria-label="第一位減一">▼</button>
+              <div class="dial-caption">第一張背面</div>
+            </div>
+
+            <div class="dial-unit">
+              <button class="dial-btn" onclick="changeDial(1, 1)" aria-label="第二位加一">▲</button>
+              <div class="dial-value" id="dial-1">0</div>
+              <button class="dial-btn" onclick="changeDial(1, -1)" aria-label="第二位減一">▼</button>
+              <div class="dial-caption">第二張背面</div>
+            </div>
+
+            <div class="dial-unit">
+              <button class="dial-btn" onclick="changeDial(2, 1)" aria-label="第三位加一">▲</button>
+              <div class="dial-value" id="dial-2">0</div>
+              <button class="dial-btn" onclick="changeDial(2, -1)" aria-label="第三位減一">▼</button>
+              <div class="dial-caption">第三張背面</div>
+            </div>
+          </div>
+
+          <button class="unlock-btn" onclick="checkPassword()">嘗試開啟藍色小盒</button>
+
+          <div class="feedback-msg" id="feedbackMsg"></div>
+        </div>
+
+        <!-- 防呆提示卡區 -->
+        <div class="hint-section">
+          <button class="hint-btn" id="hintBtn" disabled onclick="revealHint()">
+            🆘 向教師領取提示卡（需先嘗試錯誤 2 次：目前 <span id="attemptCount">0</span>/2）
+          </button>
+          <div class="hint-card" id="hintCard">
+            <strong>👩‍🏫 教師提示卡（多重條件刪除法）：</strong>
+            <ul style="margin-left: 18px; margin-top: 6px;">
+              <li><strong>條件 1（真分數，分子為 2）：</strong>先排除假分數與帶分數，真分數有 2/5 和 3/8，其中分子為 2 的只有 <strong>2/5</strong>。</li>
+              <li><strong>條件 2（假分數，分子＝分母）：</strong>假分數有 5/5 和 7/4，分子與分母相同的是 <strong>5/5</strong>（數值等於 1）。</li>
+              <li><strong>條件 3（帶分數，整數為 1）：</strong>帶分數有 1 又 3/4 和 2 又 1/3，整數部分為 1 的是 <strong>1 又 3/4</strong>。</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 通關解鎖畫面 -->
+        <div class="victory-box" id="victoryBox">
+          <h3>🎉 喀擦！藍色小盒已成功開啟！</h3>
+          <p style="font-size: 0.9rem; color: #d1fae5; margin-top: 4px;">
+            你們成功運用多重條件刪除法找出了正確密碼 <strong>427</strong>！
+          </p>
+
+          <div class="core-digit-card">
+            <small>第一枚核心數字卡</small>
+            <span>4</span>
+          </div>
+
+          <table class="logic-table">
+            <thead>
+              <tr>
+                <th>篩選條件</th>
+                <th>正確卡片</th>
+                <th>背面數字</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>真分數，分子是 2</td>
+                <td>2/5</td>
+                <td><strong>4</strong></td>
+              </tr>
+              <tr>
+                <td>假分數，分子＝分母</td>
+                <td>5/5</td>
+                <td><strong>2</strong></td>
+              </tr>
+              <tr>
+                <td>帶分數，整數部分是 1</td>
+                <td>1 又 3/4</td>
+                <td><strong>7</strong></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <button class="reset-btn" onclick="resetGame()">🔄 重新開始本關卡</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // 六張分數卡資料（邊框顏色故意與分數種類無直接對應，符合防呆設計）
+    const cardsData = [
+      { id: "c1", whole: "", num: "2", den: "5", label: "2/5", back: 4, border: "#ec4899" },
+      { id: "c2", whole: "", num: "5", den: "5", label: "5/5", back: 2, border: "#3b82f6" },
+      { id: "c3", whole: "1", num: "3", den: "4", label: "1 又 3/4", back: 7, border: "#f59e0b" },
+      { id: "c4", whole: "", num: "7", den: "4", label: "7/4", back: 9, border: "#10b981" },
+      { id: "c5", whole: "", num: "3", den: "8", label: "3/8", back: 1, border: "#8b5cf6" },
+      { id: "c6", whole: "2", num: "1", den: "3", label: "2 又 1/3", back: 6, border: "#ef4444" }
+    ];
+
+    let dialValues = [0, 0, 0];
+    let assignedSlots = [null, null, null];
+    let wrongAttempts = 0;
+    let isUnlocked = false;
+
+    function renderCards() {
+      const grid = document.getElementById("cardsGrid");
+      grid.innerHTML = "";
+
+      cardsData.forEach((card) => {
+        const cardEl = document.createElement("div");
+        cardEl.className = "flip-card";
+        cardEl.id = `card-${card.id}`;
+        cardEl.style.setProperty("--card-border", card.border);
+
+        const fracHTML = `
+          <div class="frac-display">
+            ${card.whole ? `<span>${card.whole}</span>` : ""}
+            <span class="frac-stack">
+              <span class="num">${card.num}</span>
+              <span class="den">${card.den}</span>
+            </span>
+          </div>
+        `;
+
+        cardEl.innerHTML = `
+          <div class="flip-card-inner">
+            <div class="flip-front" onclick="toggleFlip('${card.id}')">
+              ${fracHTML}
+              <div class="card-actions" onclick="event.stopPropagation()">
+                <button class="mini-btn" onclick="toggleFlip('${card.id}')">翻面</button>
+                <button class="mini-btn assign" onclick="assignCard('${card.id}')">歸檔</button>
+              </div>
+            </div>
+            <div class="flip-back" onclick="toggleFlip('${card.id}')">
+              <div class="back-label">卡片背面密碼 (${card.label})</div>
+              <div class="back-number">${card.back}</div>
+              <div class="card-actions" onclick="event.stopPropagation()">
+                <button class="mini-btn" onclick="toggleFlip('${card.id}')">翻回正面</button>
+                <button class="mini-btn assign" onclick="assignCard('${card.id}')">歸檔</button>
+              </div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(cardEl);
+      });
+    }
+
+    function toggleFlip(cardId) {
+      const el = document.getElementById(`card-${cardId}`);
+      if (el) el.classList.toggle("flipped");
+    }
+
+    function assignCard(cardId) {
+      const card = cardsData.find((c) => c.id === cardId);
+      if (!card) return;
+
+      // 若已歸檔則先移除
+      const existingIdx = assignedSlots.findIndex((s) => s && s.id === cardId);
+      if (existingIdx !== -1) {
+        assignedSlots[existingIdx] = null;
+        updateSlotsUI();
+        return;
+      }
+
+      // 找第一個空槽位放入
+      const emptyIdx = assignedSlots.findIndex((s) => s === null);
+      if (emptyIdx !== -1) {
+        assignedSlots[emptyIdx] = card;
+      } else {
+        // 若滿了則替換最後一格
+        assignedSlots[2] = card;
+      }
+      updateSlotsUI();
+    }
+
+    function clearSlot(idx) {
+      assignedSlots[idx] = null;
+      updateSlotsUI();
+    }
+
+    function updateSlotsUI() {
+      for (let i = 0; i < 3; i++) {
+        const slotEl = document.getElementById(`slot-${i}`);
+        const badgeEl = document.getElementById(`slot-badge-${i}`);
+        const item = assignedSlots[i];
+        if (item) {
+          slotEl.classList.add("filled");
+          badgeEl.textContent = `${item.label} (背:${item.back})`;
+        } else {
+          slotEl.classList.remove("filled");
+          badgeEl.textContent = "尚未歸檔";
+        }
+      }
+    }
+
+    function changeDial(index, delta) {
+      if (isUnlocked) return;
+      dialValues[index] = (dialValues[index] + delta + 10) % 10;
+      document.getElementById(`dial-${index}`).textContent = dialValues[index];
+    }
+
+    function checkPassword() {
+      if (isUnlocked) return;
+      const code = dialValues.join("");
+      const feedback = document.getElementById("feedbackMsg");
+
+      if (code === "427") {
+        isUnlocked = true;
+        feedback.style.display = "none";
+        document.getElementById("boxStatusText").textContent = "🔓 狀態：已解鎖！";
+        document.getElementById("boxStatusText").style.color = "#6ee7b7";
+        document.getElementById("victoryBox").classList.add("visible");
+      } else {
+        wrongAttempts++;
+        document.getElementById("attemptCount").textContent = Math.min(wrongAttempts, 2);
+        feedback.className = "feedback-msg error";
+        feedback.textContent = `❌ 密碼「${code}」錯誤！輪鎖沒有反應（已錯誤 ${wrongAttempts} 次）。請確認三個條件與由小到大的順序。`;
+
+        if (wrongAttempts >= 2) {
+          document.getElementById("hintBtn").disabled = false;
+        }
+      }
+    }
+
+    function revealHint() {
+      document.getElementById("hintCard").classList.add("visible");
+    }
+
+    function toggleKnowledgeBoard() {
+      document.getElementById("knowledgeBoard").classList.toggle("hidden");
+    }
+
+    function resetGame() {
+      dialValues = [0, 0, 0];
+      assignedSlots = [null, null, null];
+      wrongAttempts = 0;
+      isUnlocked = false;
+
+      for (let i = 0; i < 3; i++) {
+        document.getElementById(`dial-${i}`).textContent = "0";
+      }
+      updateSlotsUI();
+      document.getElementById("boxStatusText").textContent = "🔒 狀態：已上鎖（請輸入 3 位數密碼）";
+      document.getElementById("boxStatusText").style.color = "#93c5fd";
+      document.getElementById("feedbackMsg").style.display = "none";
+      document.getElementById("attemptCount").textContent = "0";
+      document.getElementById("hintBtn").disabled = true;
+      document.getElementById("hintCard").classList.remove("visible");
+      document.getElementById("victoryBox").classList.remove("visible");
+
+      document.querySelectorAll(".flip-card").forEach((el) => el.classList.remove("flipped"));
+    }
+
+    renderCards();
+  </script>
+</body>
+</html>
